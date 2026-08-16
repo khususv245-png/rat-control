@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ADMIN PANEL - Rat Control Dashboard</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- Leaflet CSS for GPS Map -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- App Container -->
+    <div class="app-container">
+        
+        <!-- Sidebar: Device List -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="brand">
+                    <div class="brand-icon">
+                        <i class="fa-solid fa-satellite-dish"></i>
+                    </div>
+                    <div class="brand-text">
+                        <h2>ADMIN PANEL</h2>
+                        <span class="badge-system">v1.0 • Realtime</span>
+                    </div>
+                </div>
+                
+                <div class="firebase-status" id="firebaseStatusBadge">
+                    <span class="status-indicator offline" id="dbStatusDot"></span>
+                    <span id="dbStatusText">Menghubungkan...</span>
+                    <button id="btnOpenConfig" class="btn-icon" title="Pengaturan Firebase">
+                        <i class="fa-solid fa-gear"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="deviceSearchInput" placeholder="Cari nama perangkat / ID...">
+            </div>
+
+            <div class="sidebar-section-title">
+                <span>DAFTAR PERANGKAT TERHUBUNG</span>
+                <span class="count-badge" id="deviceCountBadge">0</span>
+            </div>
+
+            <!-- Device List Container -->
+            <div class="device-list" id="deviceListContainer">
+                <div class="empty-state" id="deviceListEmpty">
+                    <i class="fa-solid fa-mobile-screen-button"></i>
+                    <p>Belum ada perangkat terdeteksi.</p>
+                    <small>Pastikan aplikasi <b>TESTING</b> sudah terinstall dan terhubung ke Firebase.</small>
+                </div>
+            </div>
+            
+            <div class="sidebar-footer">
+                <button class="btn-secondary w-full" id="btnRefreshDevices">
+                    <i class="fa-solid fa-arrows-rotate"></i> Muat Ulang Data
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header Bar -->
+            <header class="top-bar">
+                <div class="active-device-headline">
+                    <button class="mobile-menu-btn" id="mobileMenuBtn">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <div id="headerDeviceInfo">
+                        <h1>Dashboard Kontrol & Monitoring</h1>
+                        <p class="subtitle">Pilih perangkat di panel kiri untuk melihat informasi & fitur kontrol.</p>
+                    </div>
+                </div>
+
+                <div class="top-actions">
+                    <button class="btn-demo" id="btnLoadDemoData" title="Gunakan Data Dummy untuk Pratinjau">
+                        <i class="fa-solid fa-flask"></i> Simulasi Data Demo
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dashboard Body -->
+            <div class="dashboard-body" id="dashboardBody">
+                
+                <!-- No Device Selected State -->
+                <div class="no-selection-screen" id="noDeviceSelected">
+                    <div class="no-selection-card">
+                        <div class="pulse-icon">
+                            <i class="fa-solid fa-hand-pointer"></i>
+                        </div>
+                        <h3>Pilih Salah Satu Perangkat</h3>
+                        <p>Klik nama perangkat pada daftar di sebelah kiri untuk melihat detail lokasi GPS, status perizinan, dan mengontrol lampu senter.</p>
+                    </div>
+                </div>
+
+                <!-- Device Detail View (Shown when device is clicked) -->
+                <div class="device-detail-grid hidden" id="deviceDetailGrid">
+                    
+                    <!-- Left Column: Controls & Hardware Status -->
+                    <div class="grid-col-left">
+                        
+                        <!-- Main Controller Card (Flashlight & Actions) -->
+                        <div class="card controller-card">
+                            <div class="card-header">
+                                <div class="card-title">
+                                    <i class="fa-solid fa-bolt text-yellow"></i>
+                                    <h3>KONTROL JARAK JAUH</h3>
+                                </div>
+                                <span class="badge-live"><i class="fa-solid fa-circle pulse-dot"></i> Live Command</span>
+                            </div>
+
+                            <div class="controller-body">
+                                <!-- Flashlight Remote Switch -->
+                                <div class="control-box flashlight-box">
+                                    <div class="control-info">
+                                        <div class="control-icon" id="flashlightIconContainer">
+                                            <i class="fa-solid fa-lightbulb" id="flashlightIcon"></i>
+                                        </div>
+                                        <div>
+                                            <h4>Lampu Senter (Flashlight)</h4>
+                                            <p id="flashlightStatusDesc">Status: <b id="flashlightStateText">MATI (OFF)</b></p>
+                                        </div>
+                                    </div>
+                                    <label class="toggle-switch">
+                                        <input type="checkbox" id="flashlightToggle">
+                                        <span class="slider round"></span>
+                                    </label>
+                                </div>
+
+                                <!-- Action Buttons -->
+                                <div class="action-buttons-group">
+                                    <button class="btn-action" id="btnTriggerVibrate">
+                                        <i class="fa-solid fa-mobile-retro"></i>
+                                        <span>Getarkan HP</span>
+                                    </button>
+                                    <button class="btn-action" id="btnRequestLocation">
+                                        <i class="fa-solid fa-location-crosshairs"></i>
+                                        <span>Segarkan GPS</span>
+                                    </button>
+                                    <button class="btn-action" id="btnPingDevice">
+                                        <i class="fa-solid fa-signal"></i>
+                                        <span>Ping Sinyal</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Device Information Card -->
+                        <div class="card device-info-card">
+                            <div class="card-header">
+                                <div class="card-title">
+                                    <i class="fa-solid fa-circle-info text-blue"></i>
+                                    <h3>INFORMASI PERANGKAT</h3>
+                                </div>
+                                <span class="status-pill" id="selectedDeviceOnlineStatus">Online</span>
+                            </div>
+
+                            <div class="info-grid">
+                                <div class="info-item">
+                                    <span class="info-label"><i class="fa-solid fa-mobile"></i> Nama Device</span>
+                                    <span class="info-val font-semibold" id="valDeviceName">-</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label"><i class="fa-solid fa-microchip"></i> Model / Merek</span>
+                                    <span class="info-val" id="valDeviceModel">-</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label"><i class="fa-brands fa-android"></i> Versi OS</span>
+                                    <span class="info-val" id="valDeviceOS">-</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label"><i class="fa-solid fa-battery-half"></i> Baterai</span>
+                                    <div class="battery-wrapper">
+                                        <div class="battery-bar-container">
+                                            <div class="battery-bar-fill" id="valBatteryFill" style="width: 0%;"></div>
+                                        </div>
+                                        <span class="info-val" id="valBatteryPercent">0%</span>
+                                    </div>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label"><i class="fa-solid fa-network-wired"></i> Alamat IP</span>
+                                    <span class="info-val font-mono" id="valDeviceIP">-</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label"><i class="fa-solid fa-clock"></i> Terakhir Aktif</span>
+                                    <span class="info-val" id="valLastSeen">-</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Permissions Status Card -->
+                        <div class="card permissions-card">
+                            <div class="card-header">
+                                <div class="card-title">
+                                    <i class="fa-solid fa-shield-halved text-green"></i>
+                                    <h3>STATUS HAK AKSES / IZIN</h3>
+                                </div>
+                            </div>
+
+                            <div class="permissions-list">
+                                <div class="perm-row">
+                                    <div class="perm-name">
+                                        <i class="fa-solid fa-globe"></i>
+                                        <div>
+                                            <b>Akses Internet & Jaringan</b>
+                                            <small>Komunikasi data ke Firebase</small>
+                                        </div>
+                                    </div>
+                                    <span class="perm-badge granted" id="permInternet"><i class="fa-solid fa-check"></i> Diizinkan</span>
+                                </div>
+
+                                <div class="perm-row">
+                                    <div class="perm-name">
+                                        <i class="fa-solid fa-location-dot"></i>
+                                        <div>
+                                            <b>Akses Lokasi GPS (Presisi)</b>
+                                            <small>Pelacakan koordinat peta</small>
+                                        </div>
+                                    </div>
+                                    <span class="perm-badge" id="permLocation"><i class="fa-solid fa-question"></i> Memeriksa...</span>
+                                </div>
+
+                                <div class="perm-row">
+                                    <div class="perm-name">
+                                        <i class="fa-solid fa-camera"></i>
+                                        <div>
+                                            <b>Akses Kamera & Flashlight</b>
+                                            <small>Kontrol lampu senter HP</small>
+                                        </div>
+                                    </div>
+                                    <span class="perm-badge" id="permCamera"><i class="fa-solid fa-question"></i> Memeriksa...</span>
+                                </div>
+
+                                <div class="perm-row">
+                                    <div class="perm-name">
+                                        <i class="fa-solid fa-photo-film"></i>
+                                        <div>
+                                            <b>Akses Media & Penyimpanan</b>
+                                            <small>File & foto sesuai perizinan</small>
+                                        </div>
+                                    </div>
+                                    <span class="perm-badge" id="permMedia"><i class="fa-solid fa-question"></i> Memeriksa...</span>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Right Column: Live GPS Location & Map -->
+                    <div class="grid-col-right">
+                        <div class="card map-card">
+                            <div class="card-header">
+                                <div class="card-title">
+                                    <i class="fa-solid fa-map-location-dot text-indigo"></i>
+                                    <h3>LOKASI GPS REAL-TIME</h3>
+                                </div>
+                                <div class="map-actions">
+                                    <span class="coords-display" id="coordsDisplay">Lat: -, Lng: -</span>
+                                    <button class="btn-sm" id="btnCenterMap" title="Pusatkan Peta">
+                                        <i class="fa-solid fa-crosshairs"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Map Canvas -->
+                            <div class="map-container">
+                                <div id="leafletMap"></div>
+                                <div class="map-overlay-info" id="mapOverlayInfo">
+                                    <span id="mapAccuracyText"><i class="fa-solid fa-bullseye"></i> Akurasi: -</span>
+                                    <span id="mapTimestampText"><i class="fa-regular fa-clock"></i> Update: -</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Real-time Activity Log Card -->
+                        <div class="card log-card">
+                            <div class="card-header">
+                                <div class="card-title">
+                                    <i class="fa-solid fa-terminal text-cyan"></i>
+                                    <h3>LOG AKTIVITAS PERANGKAT</h3>
+                                </div>
+                                <button class="btn-sm text-dim" id="btnClearLogs">Bersihkan</button>
+                            </div>
+                            <div class="activity-logs" id="activityLogsContainer">
+                                <div class="log-entry">
+                                    <span class="log-time">[System]</span>
+                                    <span class="log-msg">Admin Panel siap menerima data perangkat.</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Firebase Config Modal -->
+    <div class="modal-overlay hidden" id="configModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <i class="fa-solid fa-sliders text-yellow"></i>
+                    <h3>Konfigurasi Firebase Realtime Database</h3>
+                </div>
+                <button class="btn-close" id="btnCloseConfig">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p class="modal-desc">
+                    Masukkan kredensial project Firebase Anda untuk menghubungkan Admin Panel dengan database real-time.
+                </p>
+                
+                <div class="form-group">
+                    <label for="cfgApiKey">API Key</label>
+                    <input type="text" id="cfgApiKey" placeholder="AIzaSy...">
+                </div>
+
+                <div class="form-group">
+                    <label for="cfgDbUrl">Realtime Database URL (*Penting)</label>
+                    <input type="text" id="cfgDbUrl" placeholder="https://proyek-anda-default-rtdb.firebaseio.com">
+                </div>
+
+                <div class="form-group">
+                    <label for="cfgProjectId">Project ID</label>
+                    <input type="text" id="cfgProjectId" placeholder="rat-control-xxx">
+                </div>
+
+                <div class="form-group">
+                    <label for="cfgAppId">App ID (Opsional)</label>
+                    <input type="text" id="cfgAppId" placeholder="1:1234567890:web:abcdef">
+                </div>
+
+                <div class="alert-box">
+                    <i class="fa-solid fa-circle-info"></i>
+                    <div>
+                        Pastikan Database Rules di Firebase Console diatur ke <code>{ ".read": true, ".write": true }</code> untuk mode testing.
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="btnResetConfig">Reset Default</button>
+                <button class="btn-primary" id="btnSaveConfig">
+                    <i class="fa-solid fa-floppy-disk"></i> Simpan & Hubungkan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leaflet.js -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    
+    <!-- Firebase App & Database via CDN (Compatibility / Modular) -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+    <!-- Custom Scripts -->
+    <script src="js/firebase-config.js"></script>
+    <script src="js/map.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rat-Control - Testing Hub & Split Screen Launcher</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --bg-dark: #070a12;
+            --bg-card: #101726;
+            --border-color: rgba(255, 255, 255, 0.1);
+            --primary: #6366f1;
+            --accent-yellow: #f59e0b;
+            --accent-green: #10b981;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-primary);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Top Bar */
+        .launcher-nav {
+            height: 60px;
+            background-color: #0b1120;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            flex-shrink: 0;
+            z-index: 100;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--primary), #a855f7);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            color: #fff;
+            box-shadow: 0 0 12px rgba(99, 102, 241, 0.4);
+        }
+
+        .brand h1 {
+            font-size: 1rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .btn-view-mode {
+            background-color: #1e293b;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-view-mode:hover, .btn-view-mode.active {
+            background-color: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+
+        .btn-open-tab {
+            background-color: rgba(245, 158, 11, 0.15);
+            color: var(--accent-yellow);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-open-tab:hover {
+            background-color: var(--accent-yellow);
+            color: #000;
+        }
+
+        /* Split Screen Container */
+        .split-container {
+            flex: 1;
+            display: flex;
+            width: 100%;
+            height: calc(100vh - 60px);
+            overflow: hidden;
+        }
+
+        .pane {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid var(--border-color);
+            position: relative;
+            background-color: #000;
+            transition: flex 0.3s ease;
+        }
+
+        .pane:last-child {
+            border-right: none;
+        }
+
+        .pane-header {
+            height: 36px;
+            background-color: #0f172a;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+        }
+
+        .pane-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pane-title .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .pane-title .dot.admin {
+            background-color: var(--primary);
+            box-shadow: 0 0 8px var(--primary);
+        }
+
+        .pane-title .dot.client {
+            background-color: var(--accent-yellow);
+            box-shadow: 0 0 8px var(--accent-yellow);
+        }
+
+        .pane-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .pane-link:hover {
+            color: #fff;
+        }
+
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background-color: var(--bg-dark);
+        }
+
+        /* Single Mode View Overrides */
+        .split-container.view-admin-only .pane-client {
+            display: none;
+        }
+
+        .split-container.view-client-only .pane-admin {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <nav class="launcher-nav">
+        <div class="brand">
+            <div class="brand-icon">
+                <i class="fa-solid fa-layer-group"></i>
+            </div>
+            <div>
+                <h1>Rat-Control Testing Hub</h1>
+            </div>
+        </div>
+
+        <div class="nav-actions">
+            <button class="btn-view-mode active" id="btnModeSplit" title="Tampilan Bersebelahan">
+                <i class="fa-solid fa-table-columns"></i> Split Screen (Dua Aplikasi)
+            </button>
+            <button class="btn-view-mode" id="btnModeAdmin" title="Hanya Admin Panel">
+                <i class="fa-solid fa-desktop"></i> Admin Panel
+            </button>
+            <button class="btn-view-mode" id="btnModeClient" title="Hanya Testing Client">
+                <i class="fa-solid fa-mobile-screen"></i> Testing Client
+            </button>
+            <a href="admin-panel/index.html" target="_blank" class="btn-open-tab">
+                <i class="fa-solid fa-arrow-up-right-from-square"></i> Buka Tab Baru
+            </a>
+        </div>
+    </nav>
+
+    <div class="split-container" id="splitContainer">
+        
+        <!-- Left Pane: Admin Panel -->
+        <div class="pane pane-admin">
+            <div class="pane-header">
+                <div class="pane-title">
+                    <span class="dot admin"></span>
+                    <span>APLIKASI 1: ADMIN PANEL (Web Dashboard)</span>
+                </div>
+                <a href="admin-panel/index.html" target="_blank" class="pane-link">
+                    Buka Fullscreen <i class="fa-solid fa-expand"></i>
+                </a>
+            </div>
+            <iframe src="admin-panel/index.html" id="iframeAdmin" title="Admin Panel"></iframe>
+        </div>
+
+        <!-- Right Pane: Testing Client Simulator -->
+        <div class="pane pane-client">
+            <div class="pane-header">
+                <div class="pane-title">
+                    <span class="dot client"></span>
+                    <span>APLIKASI 2: TESTING APP (Client Device Simulator)</span>
+                </div>
+                <a href="testing-web-simulator/index.html" target="_blank" class="pane-link">
+                    Buka Fullscreen <i class="fa-solid fa-expand"></i>
+                </a>
+            </div>
+            <iframe src="testing-web-simulator/index.html" id="iframeClient" title="Testing Client Simulator"></iframe>
+        </div>
+
+    </div>
+
+    <script>
+        const splitContainer = document.getElementById('splitContainer');
+        const btnModeSplit = document.getElementById('btnModeSplit');
+        const btnModeAdmin = document.getElementById('btnModeAdmin');
+        const btnModeClient = document.getElementById('btnModeClient');
+
+        const buttons = [btnModeSplit, btnModeAdmin, btnModeClient];
+
+        function setActiveButton(activeBtn) {
+            buttons.forEach(b => b.classList.remove('active'));
+            activeBtn.classList.add('active');
+        }
+
+        btnModeSplit.addEventListener('click', () => {
+            splitContainer.className = 'split-container';
+            setActiveButton(btnModeSplit);
+        });
+
+        btnModeAdmin.addEventListener('click', () => {
+            splitContainer.className = 'split-container view-admin-only';
+            setActiveButton(btnModeAdmin);
+        });
+
+        btnModeClient.addEventListener('click', () => {
+            splitContainer.className = 'split-container view-client-only';
+            setActiveButton(btnModeClient);
+        });
+    </script>
+</body>
+</html>

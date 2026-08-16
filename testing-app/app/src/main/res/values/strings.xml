@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">TESTING</string>
+    <string name="app_subtitle">Client Device Agent</string>
+    <string name="status_connected">Terhubung ke Admin Panel</string>
+    <string name="status_connecting">Menghubungkan ke Firebase...</string>
+    <string name="status_permission_header">Status Izin Akses Perangkat:</string>
+    <string name="perm_location">Akses Lokasi GPS</string>
+    <string name="perm_camera">Akses Kamera / Senter</string>
+    <string name="perm_media">Akses Media &amp; Penyimpanan</string>
+    <string name="btn_grant_permissions">Berikan Izin Akses</string>
+</resources>

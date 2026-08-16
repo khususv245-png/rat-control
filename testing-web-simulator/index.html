@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TESTING APP - Virtual Client Device Simulator</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="simulator-wrapper">
+        
+        <!-- Header Banner -->
+        <header class="simulator-banner">
+            <div>
+                <h2>📱 TESTING APP (Client Device Simulator)</h2>
+                <p>Simulator virtual perangkat target untuk menguji komunikasi realtime dengan <b>ADMIN PANEL</b>.</p>
+            </div>
+            <div class="status-chip" id="simConnectionStatus">
+                <span class="dot offline" id="simStatusDot"></span>
+                <span id="simStatusText">Menghubungkan ke Firebase...</span>
+            </div>
+        </header>
+
+        <!-- Main Workspace -->
+        <div class="workspace-grid">
+            
+            <!-- Virtual Phone Mockup Frame -->
+            <div class="phone-frame-container">
+                <div class="phone-frame">
+                    
+                    <!-- Phone Notch / Hardware Flashlight Unit -->
+                    <div class="phone-notch">
+                        <div class="phone-speaker"></div>
+                        <div class="phone-lens"></div>
+                        
+                        <!-- Physical Hardware Flashlight Simulation Indicator -->
+                        <div class="hardware-torch-bulb" id="torchBulb" title="Hardware Torch Flashlight">
+                            <i class="fa-solid fa-lightbulb"></i>
+                        </div>
+                    </div>
+
+                    <!-- Flashlight Light Beam Effect -->
+                    <div class="torch-light-beam hidden" id="torchBeam"></div>
+
+                    <!-- Phone Screen Content -->
+                    <div class="phone-screen">
+                        
+                        <!-- Screen Header -->
+                        <div class="app-screen-header">
+                            <div class="app-header-brand">
+                                <div class="app-logo-box">
+                                    <i class="fa-solid fa-shield-cat"></i>
+                                </div>
+                                <div>
+                                    <h3>TESTING</h3>
+                                    <span>Client Service v1.0</span>
+                                </div>
+                            </div>
+                            <span class="phone-battery-badge" id="screenBatteryBadge">85% ⚡</span>
+                        </div>
+
+                        <!-- Live Status Card -->
+                        <div class="screen-card">
+                            <div class="screen-card-title">
+                                <i class="fa-solid fa-signal text-cyan"></i>
+                                <span>Status Komunikasi</span>
+                            </div>
+                            <div class="status-row">
+                                <span>Koneksi Admin:</span>
+                                <b class="text-green" id="screenConnectionText">Aktif (Live)</b>
+                            </div>
+                            <div class="status-row">
+                                <span>Device ID:</span>
+                                <code class="text-cyan font-mono" id="screenDeviceId">DEV_SIMULATOR_01</code>
+                            </div>
+                        </div>
+
+                        <!-- Flashlight Remote Status Card -->
+                        <div class="screen-card highlight-card" id="screenFlashlightCard">
+                            <div class="flashlight-screen-display">
+                                <div class="flashlight-avatar" id="screenFlashlightIcon">
+                                    <i class="fa-solid fa-bolt"></i>
+                                </div>
+                                <div>
+                                    <small>Perintah Lampu Senter (Remote):</small>
+                                    <h4 id="screenFlashlightText">MATI (OFF)</h4>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Permissions Checklist Card -->
+                        <div class="screen-card">
+                            <div class="screen-card-title">
+                                <i class="fa-solid fa-key text-yellow"></i>
+                                <span>Izin Akses Perangkat</span>
+                            </div>
+
+                            <div class="perm-item">
+                                <span><i class="fa-solid fa-location-dot"></i> Lokasi GPS Presisi</span>
+                                <span class="perm-status granted" id="simPermLocationText">Aktif</span>
+                            </div>
+
+                            <div class="perm-item">
+                                <span><i class="fa-solid fa-camera"></i> Kamera & Flashlight</span>
+                                <span class="perm-status granted" id="simPermCameraText">Aktif</span>
+                            </div>
+
+                            <div class="perm-item">
+                                <span><i class="fa-solid fa-photo-film"></i> Media & Penyimpanan</span>
+                                <span class="perm-status granted" id="simPermMediaText">Aktif</span>
+                            </div>
+                        </div>
+
+                        <!-- Simulated Vibrate Popup -->
+                        <div class="vibrate-notification hidden" id="vibrateAlert">
+                            <i class="fa-solid fa-mobile-retro fa-shake"></i>
+                            <span>GETARAN DITERIMA DARI ADMIN!</span>
+                        </div>
+
+                    </div>
+
+                    <!-- Phone Home Bar -->
+                    <div class="phone-home-bar"></div>
+                </div>
+            </div>
+
+            <!-- Simulator Control & Adjuster Panel -->
+            <div class="simulator-controls-panel">
+                <div class="panel-card">
+                    <div class="panel-header">
+                        <i class="fa-solid fa-sliders text-indigo"></i>
+                        <h3>Simulator Tweak & Sensor</h3>
+                    </div>
+                    
+                    <p class="panel-desc">
+                        Gunakan kontrol di bawah ini untuk mengubah data sensor perangkat virtual ini secara real-time dan melihat perubahannya langsung pada <b>ADMIN PANEL</b>.
+                    </p>
+
+                    <!-- Device Name & Model -->
+                    <div class="form-group">
+                        <label>Nama Perangkat Virtual</label>
+                        <input type="text" id="inputDeviceName" value="Xiaomi 13 Pro (Simulator)">
+                    </div>
+
+                    <!-- Battery Level Slider -->
+                    <div class="form-group">
+                        <div class="label-row">
+                            <label>Persentase Baterai</label>
+                            <b id="lblBatteryVal">85%</b>
+                        </div>
+                        <input type="range" id="sliderBattery" min="1" max="100" value="85" class="slider-input">
+                    </div>
+
+                    <!-- Location Pickers -->
+                    <div class="form-group">
+                        <label>Simulasi Lokasi GPS:</label>
+                        <div class="quick-locations">
+                            <button class="btn-location active" data-lat="-6.2088" data-lng="106.8456">Jakarta Pusat</button>
+                            <button class="btn-location" data-lat="-6.9175" data-lng="107.6191">Bandung</button>
+                            <button class="btn-location" data-lat="-7.2575" data-lng="112.7521">Surabaya</button>
+                            <button class="btn-location" data-lat="-8.4095" data-lng="115.1889">Bali</button>
+                        </div>
+                        <div class="coords-inputs">
+                            <input type="number" step="0.0001" id="inputLatitude" value="-6.2088" placeholder="Latitude">
+                            <input type="number" step="0.0001" id="inputLongitude" value="106.8456" placeholder="Longitude">
+                        </div>
+                    </div>
+
+                    <!-- Manual Flashlight Trigger on Client -->
+                    <div class="form-group">
+                        <label>Uji Nyala Senter Manual di Client</label>
+                        <button class="btn-toggle-torch" id="btnManualToggleTorch">
+                            <i class="fa-solid fa-power-off"></i> Toggle Senter Klien
+                        </button>
+                    </div>
+
+                    <!-- Permissions Toggles -->
+                    <div class="form-group">
+                        <label>Simulasi Perubahan Izin Akses:</label>
+                        <div class="perm-switches">
+                            <label class="switch-item">
+                                <input type="checkbox" id="chkPermLocation" checked>
+                                <span>Izin Lokasi GPS</span>
+                            </label>
+                            <label class="switch-item">
+                                <input type="checkbox" id="chkPermCamera" checked>
+                                <span>Izin Kamera/Senter</span>
+                            </label>
+                            <label class="switch-item">
+                                <input type="checkbox" id="chkPermMedia" checked>
+                                <span>Izin Media/Storage</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Sync Action -->
+                    <button class="btn-sync-now" id="btnForceSync">
+                        <i class="fa-solid fa-cloud-arrow-up"></i> Sinkronkan ke Firebase Sekarang
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Firebase App & Database via CDN -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+    <!-- Simulator Logic -->
+    <script src="simulator.js"></script>
+</body>
+</html>

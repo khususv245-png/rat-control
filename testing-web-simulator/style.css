@@ -1,0 +1,555 @@
+/* ==========================================================================
+   TESTING APP - CLIENT WEB SIMULATOR STYLING
+   ========================================================================== */
+
+:root {
+    --bg-main: #0a0e17;
+    --bg-card: #131b2e;
+    --bg-surface: #1e293b;
+    --border-color: rgba(255, 255, 255, 0.1);
+    
+    --primary: #6366f1;
+    --primary-hover: #4f46e5;
+    --accent-yellow: #f59e0b;
+    --accent-green: #10b981;
+    --accent-red: #ef4444;
+    --accent-cyan: #06b6d4;
+
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+
+    --torch-glow: rgba(255, 225, 77, 0.9);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    min-height: 100vh;
+    padding: 24px;
+}
+
+.simulator-wrapper {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.simulator-banner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: var(--bg-card);
+    padding: 20px 28px;
+    border-radius: 16px;
+    border: 1px solid var(--border-color);
+}
+
+.simulator-banner h2 {
+    font-size: 1.25rem;
+    font-weight: 800;
+}
+
+.simulator-banner p {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    margin-top: 4px;
+}
+
+.status-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(0, 0, 0, 0.4);
+    padding: 8px 14px;
+    border-radius: 30px;
+    font-size: 0.8rem;
+    border: 1px solid var(--border-color);
+}
+
+.dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+.dot.online {
+    background-color: var(--accent-green);
+    box-shadow: 0 0 8px var(--accent-green);
+}
+
+.dot.offline {
+    background-color: var(--accent-red);
+    box-shadow: 0 0 8px var(--accent-red);
+}
+
+.workspace-grid {
+    display: grid;
+    grid-template-columns: 420px 1fr;
+    gap: 30px;
+    align-items: start;
+}
+
+/* ==========================================================================
+   PHONE MOCKUP FRAME
+   ========================================================================== */
+
+.phone-frame-container {
+    display: flex;
+    justify-content: center;
+    position: relative;
+}
+
+.phone-frame {
+    width: 360px;
+    height: 720px;
+    background-color: #000;
+    border: 12px solid #2d3748;
+    border-radius: 46px;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7), 0 0 0 2px rgba(255, 255, 255, 0.1);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.phone-notch {
+    height: 38px;
+    background-color: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 20;
+}
+
+.phone-speaker {
+    width: 50px;
+    height: 4px;
+    background-color: #334155;
+    border-radius: 2px;
+}
+
+.phone-lens {
+    width: 10px;
+    height: 10px;
+    background-color: #1e293b;
+    border-radius: 50%;
+    margin-left: 10px;
+}
+
+/* Hardware Torch Simulation Bulb */
+.hardware-torch-bulb {
+    position: absolute;
+    right: 20px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background-color: #334155;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    color: #64748b;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.hardware-torch-bulb.active {
+    background-color: #ffea00;
+    color: #000;
+    box-shadow: 0 0 25px #ffea00, 0 0 50px #ffea00;
+    transform: scale(1.15);
+}
+
+/* Flashlight Beam Effect */
+.torch-light-beam {
+    position: absolute;
+    top: 38px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: radial-gradient(circle at 85% 0%, rgba(255, 235, 59, 0.25) 0%, rgba(255, 235, 59, 0.08) 40%, transparent 80%);
+    pointer-events: none;
+    z-index: 10;
+    animation: beamFade 0.3s ease-out;
+}
+
+@keyframes beamFade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.phone-screen {
+    flex: 1;
+    background-color: #0f172a;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    overflow-y: auto;
+}
+
+.app-screen-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.app-header-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.app-logo-box {
+    width: 32px;
+    height: 32px;
+    background: linear-gradient(135deg, var(--primary), #8b5cf6);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    color: #fff;
+}
+
+.app-header-brand h3 {
+    font-size: 0.95rem;
+    font-weight: 800;
+}
+
+.app-header-brand span {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    display: block;
+}
+
+.phone-battery-badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    background-color: var(--bg-surface);
+    padding: 3px 8px;
+    border-radius: 20px;
+    border: 1px solid var(--border-color);
+    color: var(--accent-green);
+}
+
+.screen-card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.screen-card-title {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.status-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.78rem;
+}
+
+.highlight-card {
+    background: linear-gradient(135deg, rgba(30, 41, 59, 0.9), rgba(19, 27, 46, 0.9));
+    border: 1px solid var(--border-color);
+    transition: all 0.3s ease;
+}
+
+.highlight-card.active {
+    border-color: var(--accent-yellow);
+    box-shadow: 0 0 20px rgba(245, 158, 11, 0.25);
+}
+
+.flashlight-screen-display {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.flashlight-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background-color: var(--bg-surface);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    color: var(--text-muted);
+}
+
+.highlight-card.active .flashlight-avatar {
+    background-color: var(--accent-yellow);
+    color: #000;
+}
+
+.flashlight-screen-display small {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    display: block;
+}
+
+.flashlight-screen-display h4 {
+    font-size: 0.85rem;
+    font-weight: 800;
+}
+
+.perm-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.75rem;
+    padding: 4px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.perm-item:last-child {
+    border-bottom: none;
+}
+
+.perm-status.granted {
+    color: var(--accent-green);
+    font-weight: 700;
+}
+
+.perm-status.denied {
+    color: var(--accent-red);
+    font-weight: 700;
+}
+
+.vibrate-notification {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    color: white;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 0.75rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 4px 14px rgba(239, 68, 68, 0.5);
+    animation: bounce 0.5s infinite;
+}
+
+.phone-home-bar {
+    height: 18px;
+    background-color: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.phone-home-bar::after {
+    content: "";
+    width: 100px;
+    height: 4px;
+    background-color: #475569;
+    border-radius: 2px;
+}
+
+/* ==========================================================================
+   SIMULATOR CONTROLS PANEL
+   ========================================================================== */
+
+.simulator-controls-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.panel-card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.panel-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.panel-header h3 {
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.panel-desc {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.form-group label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.label-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+
+.form-group input[type="text"],
+.coords-inputs input {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    padding: 10px 14px;
+    border-radius: 8px;
+    color: #fff;
+    font-size: 0.85rem;
+    outline: none;
+}
+
+.slider-input {
+    width: 100%;
+    accent-color: var(--primary);
+}
+
+.quick-locations {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.btn-location {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    padding: 8px 6px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.btn-location:hover,
+.btn-location.active {
+    background-color: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+}
+
+.coords-inputs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.btn-toggle-torch {
+    background-color: var(--bg-surface);
+    color: var(--accent-yellow);
+    border: 1px solid var(--border-color);
+    padding: 12px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.btn-toggle-torch:hover {
+    background-color: rgba(245, 158, 11, 0.15);
+    border-color: var(--accent-yellow);
+}
+
+.perm-switches {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.switch-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    color: var(--text-secondary);
+}
+
+.btn-sync-now {
+    background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+    color: #fff;
+    border: none;
+    padding: 12px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.88rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+}
+
+.btn-sync-now:hover {
+    filter: brightness(1.1);
+}
+
+/* ==========================================================================
+   UTILITY & ANIMATIONS
+   ========================================================================== */
+
+.hidden {
+    display: none !important;
+}
+
+.text-cyan { color: var(--accent-cyan); }
+.text-green { color: var(--accent-green); }
+.text-yellow { color: var(--accent-yellow); }
+.text-indigo { color: var(--primary); }
+.font-mono { font-family: 'JetBrains Mono', monospace; }
+
+@keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+}
+
+@media (max-width: 900px) {
+    .workspace-grid {
+        grid-template-columns: 1fr;
+    }
+}

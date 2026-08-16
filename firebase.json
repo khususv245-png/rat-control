@@ -1,0 +1,38 @@
+{
+  "hosting": {
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**",
+      "testing-app/**",
+      "server.js",
+      "README.md"
+    ],
+    "rewrites": [
+      {
+        "source": "/admin",
+        "destination": "/admin-panel/index.html"
+      },
+      {
+        "source": "/testing",
+        "destination": "/testing-web-simulator/index.html"
+      },
+      {
+        "source": "/simulator",
+        "destination": "/testing-web-simulator/index.html"
+      }
+    ],
+    "headers": [
+      {
+        "source": "**/*.@(js|html|css)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, no-store, must-revalidate"
+          }
+        ]
+      }
+    ]
+  }
+}

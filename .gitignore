@@ -1,0 +1,26 @@
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Android / Gradle build files
+testing-app/.gradle/
+testing-app/build/
+testing-app/*/build/
+testing-app/local.properties
+testing-app/.idea/
+testing-app/*.iml
+testing-app/*/*.iml
+testing-app/.cxx/
+testing-app/captures/
+
+# Logs & Temporary files
+*.log
+tunnel_url.txt
+pinggy_url.txt
+pinggy_output.txt
+
+# OS generated files
+.DS_Store
+Thumbs.db
